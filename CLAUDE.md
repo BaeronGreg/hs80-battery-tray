@@ -18,7 +18,7 @@ Written in Rust (Win32 API via `windows-sys`, no .NET).
 - Request: `02 09 02 <prop>` (report id 2, target headset via dongle, GET). Prop `0x0F` battery, `0x10` charge state.
 - Reply: `01 src cmd status lo hi ...`; status 0 = OK; battery = (lo | hi<<8) / 10 %. Charge: 1 charging, 2 discharging, 3 full.
 - No reply / timeout = headset off.
-- Raw battery comes in whole percents (always a multiple of 10 tenths) and never reaches 1000; when charge state is 3 (full) the tray shows 100 %. `--check` prints raw value and state.
+- Raw battery comes in whole percents (always a multiple of 10 tenths) and never reaches 1000; the tray shows 100 % at raw 990 or more (`FULL_TENTHS`, `shown_percent`) or when charge state is 3 (full; never seen live yet). `--check` prints raw value and state.
 - Input reports go to every open handle: two readers at once can steal each other's replies -> reads are retried.
 
 ## Pitfalls
@@ -35,3 +35,4 @@ Written in Rust (Win32 API via `windows-sys`, no .NET).
 - 2026-11-27: rewritten in Rust; headphones app icon + version info embedded; `--check` replaces `hs80-battery.ps1`; C# files sent to Recycle Bin.
 - 2026-11-27: show 100 % when the headset reports "fully charged" (raw tops out at 99 %); `--check` shows raw value/state.
 - 2026-12-19: published on GitHub; `build.ps1` falls back to cargo from PATH.
+- 2026-12-22 (v2.0.1): raw 99 % is shown as 100 %, also after unplugging; unit test for it (`cargo test`).

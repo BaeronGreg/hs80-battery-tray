@@ -80,14 +80,14 @@ public static class Res {
 }
 "@
 
-$ver = [Res]::Version(2, 0, 0, 0, @(
+$ver = [Res]::Version(2, 0, 1, 0, @(
     'CompanyName',      'HS80 Battery Tray',
     'FileDescription',  'HS80 Battery Tray',
-    'FileVersion',      '2.0.0.0',
+    'FileVersion',      '2.0.1.0',
     'InternalName',     'HS80BatteryTray',
     'OriginalFilename', 'HS80BatteryTray.exe',
     'ProductName',      'HS80 Battery Tray',
-    'ProductVersion',   '2.0.0.0',
+    'ProductVersion',   '2.0.1.0',
     'Comments',         'Corsair HS80 RGB Wireless battery level in the tray, without iCUE'
 ))
 [Res]::Embed($exe, (Join-Path $here 'headphones.ico'), $ver)

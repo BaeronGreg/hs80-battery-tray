@@ -17,6 +17,7 @@ use windows_sys::Win32::System::Threading::*;
 use windows_sys::Win32::UI::Shell::*;
 use windows_sys::Win32::UI::WindowsAndMessaging::*;
 
+const FULL_TENTHS: u32 = 990; // raw value shown as 100 %
 const LOW_PERCENT: i32 = 20; // warning balloon at or below this level
 const INTERVAL_MS: u32 = 60_000; // polling interval
 
@@ -252,13 +253,18 @@ unsafe fn notify(msg: u32, balloon: Option<&str>) {
     }
 }
 
+/// Percent to display. The raw value tops out at 99 %, so 99 % counts as full,
+/// and so does the "fully charged" state.
+fn shown_percent(tenths: u32, state: Option<u32>) -> i32 {
+    if state == Some(3) || tenths >= FULL_TENTHS { 100 } else { ((tenths + 5) / 10) as i32 }
+}
+
 unsafe fn update() {
     let (text, rgb, tip, low) = match read_battery() {
         Reading::NoDongle => ("?".to_string(), (128, 128, 128), "HS80: dongle not found".to_string(), None),
         Reading::HeadsetOff => ("--".to_string(), (128, 128, 128), "HS80: headset off".to_string(), None),
         Reading::Level { tenths, state } => {
-            // the headset tops out just under 100.0 % in its raw value; trust its "fully charged" flag
-            let pct = if state == Some(3) { 100 } else { ((tenths + 5) / 10) as i32 };
+            let pct = shown_percent(tenths, state);
             let charging = state == Some(1);
             let s = match state {
                 Some(1) => "  charging",
@@ -415,5 +421,20 @@ fn main() {
             TranslateMessage(&msg);
             DispatchMessageW(&msg);
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::shown_percent;
+
+    #[test]
+    fn percent() {
+        assert_eq!(shown_percent(1000, Some(2)), 100);
+        assert_eq!(shown_percent(990, Some(2)), 100);
+        assert_eq!(shown_percent(990, None), 100);
+        assert_eq!(shown_percent(980, Some(2)), 98);
+        assert_eq!(shown_percent(200, Some(2)), 20);
+        assert_eq!(shown_percent(950, Some(3)), 100);
     }
 }
